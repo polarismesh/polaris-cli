@@ -11,7 +11,7 @@ import (
 	"fmt"
 	"io"
 
-	"github.com/polarismesh/airegistry-cli/internal/errs"
+	"github.com/polarismesh/polaris-cli/internal/errs"
 )
 
 // Envelope 是 --json 输出的顶层结构。

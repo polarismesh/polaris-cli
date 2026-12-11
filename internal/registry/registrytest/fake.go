@@ -10,8 +10,8 @@ import (
 	"strings"
 	"sync"
 
-	"github.com/polarismesh/airegistry-cli/internal/errs"
-	"github.com/polarismesh/airegistry-cli/internal/registry"
+	"github.com/polarismesh/polaris-cli/internal/errs"
+	"github.com/polarismesh/polaris-cli/internal/registry"
 )
 
 // Skill 是 Fake 中的一个 Skill 定义。

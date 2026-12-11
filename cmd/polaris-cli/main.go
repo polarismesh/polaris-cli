@@ -3,7 +3,7 @@ package main
 import (
 	"os"
 
-	"github.com/polarismesh/airegistry-cli/internal/cli"
+	"github.com/polarismesh/polaris-cli/internal/cli"
 )
 
 func main() {

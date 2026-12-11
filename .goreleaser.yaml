@@ -1,0 +1,64 @@
+# goreleaser v2 配置：构建 polaris-cli 多平台二进制并发布到 GitHub Release。
+# 本地验证：make snapshot（需要 goreleaser），或 make cross（仅用 go 交叉编译）。
+version: 2
+
+project_name: polaris-cli
+
+before:
+  hooks:
+    - go mod download
+
+builds:
+  - id: polaris-cli
+    main: ./cmd/polaris-cli
+    binary: polaris-cli
+    env:
+      - CGO_ENABLED=0
+      - GOTOOLCHAIN=local
+    goos:
+      - linux
+      - darwin
+      - windows
+    goarch:
+      - amd64
+      - arm64
+    flags:
+      - -trimpath
+    ldflags:
+      - -s -w
+      - -X github.com/polarismesh/polaris-cli/internal/version.Version={{.Version}}
+      - -X github.com/polarismesh/polaris-cli/internal/version.Commit={{.ShortCommit}}
+      - -X github.com/polarismesh/polaris-cli/internal/version.Date={{.Date}}
+    mod_timestamp: "{{ .CommitTimestamp }}"
+
+archives:
+  - id: polaris-cli
+    name_template: "polaris-cli_{{ .Version }}_{{ .Os }}_{{ .Arch }}"
+    formats:
+      - tar.gz
+    format_overrides:
+      - goos: windows
+        formats:
+          - zip
+    files:
+      - README.md
+
+checksum:
+  name_template: checksums.txt
+  algorithm: sha256
+
+snapshot:
+  version_template: "{{ incpatch .Version }}-next"
+
+changelog:
+  use: git
+  sort: asc
+  filters:
+    exclude:
+      - "^docs:"
+      - "^test:"
+      - "^chore:"
+
+release:
+  draft: false
+  prerelease: auto

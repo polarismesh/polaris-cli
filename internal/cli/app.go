@@ -7,9 +7,9 @@ import (
 
 	"golang.org/x/term"
 
-	"github.com/polarismesh/airegistry-cli/internal/config"
-	"github.com/polarismesh/airegistry-cli/internal/output"
-	"github.com/polarismesh/airegistry-cli/internal/registry"
+	"github.com/polarismesh/polaris-cli/internal/config"
+	"github.com/polarismesh/polaris-cli/internal/output"
+	"github.com/polarismesh/polaris-cli/internal/registry"
 )
 
 // GlobalFlags 是所有命令共享的参数。

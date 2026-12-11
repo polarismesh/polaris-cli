@@ -1,5 +1,5 @@
 /dist/
-/airegistry
+/polaris-cli
 *.har
 .tmp-*/
 /polaris/

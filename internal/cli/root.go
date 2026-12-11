@@ -17,8 +17,8 @@ import (
 
 	"github.com/spf13/cobra"
 
-	"github.com/polarismesh/airegistry-cli/internal/errs"
-	"github.com/polarismesh/airegistry-cli/internal/version"
+	"github.com/polarismesh/polaris-cli/internal/errs"
+	"github.com/polarismesh/polaris-cli/internal/version"
 )
 
 // PartialError 表示批量操作部分失败，Data 会随错误一起输出。
@@ -37,7 +37,12 @@ func Execute(app *App, args []string) int {
 	if err == nil {
 		return 0
 	}
-	name := "airegistry"
+	// flag 解析失败时 pflag 会停止解析，位于错误参数之后的 --json 不会生效；这里补扫一次，
+	// 保证 --json 调用方在任何错误下都拿到 JSON 信封。
+	if !app.Globals.JSON && hasJSONFlag(args) {
+		app.Globals.JSON = true
+	}
+	name := "polaris-cli"
 	if cmd != nil {
 		name = commandName(cmd)
 	}
@@ -49,7 +54,7 @@ func Execute(app *App, args []string) int {
 	}
 	e := errs.From(err)
 	if e.Code == errs.CodeInternal && isUsageError(err) {
-		e = errs.Wrap(errs.CodeInvalidArgument, nil, "%s", err.Error()).WithHint("run 'airegistry " + name + " --help'")
+		e = errs.Wrap(errs.CodeInvalidArgument, nil, "%s", err.Error()).WithHint("run 'polaris-cli " + name + " --help'")
 	}
 	p.Failure(name, e, nil)
 	return e.Code.ExitCode()
@@ -58,8 +63,8 @@ func Execute(app *App, args []string) int {
 // NewRootCmd 构建命令树。
 func NewRootCmd(app *App) *cobra.Command {
 	root := &cobra.Command{
-		Use:           "airegistry",
-		Short:         "AI Registry CLI: search, install and manage Agent Skills from Polaris",
+		Use:           "polaris-cli",
+		Short:         "Polaris CLI: search, install and manage Agent Skills from Polaris",
 		Version:       fmt.Sprintf("%s (commit %s, built %s)", version.Version, version.Commit, version.Date),
 		SilenceUsage:  true,
 		SilenceErrors: true,
@@ -85,7 +90,7 @@ func NewRootCmd(app *App) *cobra.Command {
 		newUninstallCmd(app),
 	)
 	root.SetFlagErrorFunc(func(c *cobra.Command, err error) error {
-		return errs.New(errs.CodeInvalidArgument, "%s", err.Error()).WithHint("run 'airegistry " + commandName(c) + " --help'")
+		return errs.New(errs.CodeInvalidArgument, "%s", err.Error()).WithHint("run 'polaris-cli " + commandName(c) + " --help'")
 	})
 	return root
 }
@@ -94,7 +99,20 @@ func commandName(cmd *cobra.Command) string {
 	if cmd.HasParent() {
 		return cmd.Name()
 	}
-	return "airegistry"
+	return "polaris-cli"
+}
+
+// hasJSONFlag 判断参数中是否出现 --json（"--" 之后的参数不计）。
+func hasJSONFlag(args []string) bool {
+	for _, a := range args {
+		if a == "--" {
+			return false
+		}
+		if a == "--json" || a == "--json=true" {
+			return true
+		}
+	}
+	return false
 }
 
 func isUsageError(err error) bool {

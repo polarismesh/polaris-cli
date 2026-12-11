@@ -1,4 +1,4 @@
-module github.com/polarismesh/airegistry-cli
+module github.com/polarismesh/polaris-cli
 
 go 1.24
 

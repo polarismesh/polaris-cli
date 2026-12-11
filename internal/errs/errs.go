@@ -50,7 +50,7 @@ func (c Code) ExitCode() int {
 type Error struct {
 	Code    Code
 	Message string
-	// SDKCode 是 polaris-go 的错误码名称（如 ErrCodeUnauthorized），无则为空。
+	// SDKCode 是 polaris-go 的数字错误码字符串（如 "2007" 即 ErrCodeUnauthorized），无则为空。
 	SDKCode string
 	// Hint 是给用户的下一步建议（可选）。
 	Hint  string
